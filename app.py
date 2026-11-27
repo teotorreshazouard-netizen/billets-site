@@ -570,4 +570,21 @@ def confirmer(rid):
     return redirect(url_for("admin", pwd=pwd))
 
 
-@app.route("/admin/reservation/
+@app.route("/admin/reservation/<int:rid>/annuler")
+def annuler(rid):
+    pwd = check_admin()
+    with db() as conn:
+        cur = cursor(conn)
+        cur.execute("SELECT * FROM reservations WHERE id=%s FOR UPDATE", (rid,))
+        r = cur.fetchone()
+        if r and r["statut"] != "annulee":
+            cur.execute("UPDATE reservations SET statut='annulee' WHERE id=%s", (rid,))
+            cur.execute(
+                "UPDATE billets SET quantite_dispo = quantite_dispo + %s WHERE id=%s",
+                (r["quantite"], r["billet_id"]),
+            )
+    return redirect(url_for("admin", pwd=pwd))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
