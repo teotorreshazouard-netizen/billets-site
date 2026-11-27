@@ -87,10 +87,9 @@ th,td{padding:8px;border-bottom:1px solid #eee;text-align:left;font-size:.92em;v
 <body>{{ contenu|safe }}</body></html>"""
 
 
-def render_page(titre, corps, **ctx):
+def render_page(page_titre, corps, **ctx):
     contenu = render_template_string(corps, **ctx)
-    return render_template_string(BASE, titre=titre, contenu=contenu)
-
+    return render_template_string(BASE, titre=page_titre, contenu=contenu)
 
 INDEX = """
 <h1>🎟️ Billets disponibles</h1>
