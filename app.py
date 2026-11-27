@@ -1,8 +1,8 @@
 import os
-import smtplib
+import json
+import urllib.request
 from contextlib import contextmanager
 from datetime import date
-from email.message import EmailMessage
 
 import psycopg2
 import psycopg2.extras
@@ -10,7 +10,7 @@ from flask import Flask, request, redirect, render_template_string, abort, url_f
 
 SITE_NAME = "Front Row"
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "teotorreshazouard@gmail.com")
-GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "change-moi")
 MAX_PAR_COMMANDE = 10
 IMAGES_AUTORISEES = {"image/jpeg", "image/png", "image/webp"}
@@ -110,15 +110,11 @@ def save_image(file_storage):
 
 
 def notify_contact(res_id, b, nom, email, telephone, quantite):
-    """Envoie un email à CONTACT_EMAIL. Sans mot de passe d'application, ne fait rien."""
-    if not GMAIL_APP_PASSWORD:
+    """Envoie un email via l'API Resend (Railway bloque le SMTP)."""
+    if not RESEND_API_KEY:
         return
-    msg = EmailMessage()
-    msg["Subject"] = f"[{SITE_NAME}] Nouvelle réservation #{res_id}"
-    msg["From"] = CONTACT_EMAIL
-    msg["To"] = CONTACT_EMAIL
-    msg["Reply-To"] = email
-    msg.set_content(
+
+    texte = (
         f"Réservation #{res_id}\n\n"
         f"Artiste : {b['artiste']}\n"
         f"Date : {b['date_concert']:%d/%m/%Y}\n"
@@ -131,10 +127,26 @@ def notify_contact(res_id, b, nom, email, telephone, quantite):
         f"Téléphone : {telephone}\n\n"
         "Pense à confirmer la réservation dans l'espace vendeur après paiement."
     )
+    payload = {
+        "from": f"{SITE_NAME} <onboarding@resend.dev>",
+        "to": [CONTACT_EMAIL],
+        "reply_to": email,
+        "subject": f"[{SITE_NAME}] Nouvelle réservation #{res_id}",
+        "text": texte,
+    }
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {RESEND_API_KEY}",
+            "Content-Type": "application/json",
+            "User-Agent": "front-row/1.0",
+        },
+        method="POST",
+    )
     try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as smtp:
-            smtp.login(CONTACT_EMAIL, GMAIL_APP_PASSWORD)
-            smtp.send_message(msg)
+        with urllib.request.urlopen(req, timeout=10):
+            pass
     except Exception as exc:
         app.logger.warning("Envoi de l'email échoué : %s", exc)
 
