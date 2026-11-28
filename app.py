@@ -18,7 +18,7 @@ IMAGES_AUTORISEES = {"image/jpeg", "image/png", "image/webp"}
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "change-cette-cle")
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 Mo max par envoi
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 
 @contextmanager
@@ -164,70 +164,7 @@ BASE = """<!doctype html>
 <title>{{ page_titre }} · Front Row</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b0b12;--card:#15151f;--line:rgba(255,255,255,.08);--txt:#f4f4f8;--mute:#9a9ab0;--acc:#ff3d7f;--acc2:#7c5cff;--ok:#2ee59d}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#2a1038 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#10203a 0,transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);background:rgba(11,11,18,.7);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:70px}
-.logo{font-weight:900;font-size:1.4rem;letter-spacing:-.5px}
-.logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.navlink{font-size:.9rem;color:var(--mute)}
-.navlink:hover{color:var(--txt)}
-.hero{padding:70px 0 40px;text-align:center}
-.hero h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:900;letter-spacing:-2px;margin:0 0 12px;line-height:1.05}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--mute);font-size:1.1rem;margin:0 0 26px}
-.trust{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:.9rem;margin-bottom:28px}
-.search{max-width:520px;margin:0 auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 22px}
-.search input{flex:1;background:none;border:0;color:var(--txt);font:inherit;outline:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;padding-bottom:60px}
-.ticket{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s;display:flex;flex-direction:column}
-.ticket:hover{transform:translateY(-6px);box-shadow:0 20px 50px -15px rgba(255,61,127,.35);border-color:rgba(255,61,127,.4)}
-.cover{height:200px;background:linear-gradient(135deg,#3b1d5c,#1d3a6b);background-size:cover;background-position:center;position:relative}
-.cover .badge{position:absolute;top:14px;left:14px}
-.badge{display:inline-block;padding:6px 12px;border-radius:999px;font-size:.75rem;font-weight:800;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff}
-.badge.urgent{background:var(--acc)}
-.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
-.body h2{margin:0;font-size:1.25rem;font-weight:800}
-.meta{color:var(--mute);font-size:.9rem;line-height:1.5}
-.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:14px}
-.price{font-size:1.4rem;font-weight:900;color:var(--ok)}
-.left{font-size:.85rem;color:var(--mute)}
-.btn{display:inline-block;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;padding:13px 22px;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 30px -10px rgba(255,61,127,.6);transition:transform .2s;text-align:center}
-.btn:hover{transform:translateY(-2px)}
-.detail{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;padding:30px 0 60px}
-@media(max-width:820px){.detail{grid-template-columns:1fr}}
-.big{border-radius:26px;min-height:380px;background:linear-gradient(135deg,#3b1d5c,#1d3a6b);background-size:cover;background-position:center;border:1px solid var(--line)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px}
-.panel h1{margin:14px 0 0;font-size:2rem;font-weight:900;letter-spacing:-1px}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
-.fact{background:#0e0e17;border:1px solid var(--line);border-radius:14px;padding:12px}
-.fact small{display:block;color:var(--mute);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
-.fact b{font-size:1rem}
-form.res label{display:block;margin-bottom:14px;font-size:.9rem;color:var(--mute);font-weight:600}
-form.res input,form.res select{display:block;width:100%;margin-top:6px;padding:13px 14px;background:#0e0e17;border:1px solid var(--line);border-radius:12px;color:var(--txt);font:inherit}
-form.res input:focus,form.res select:focus{outline:none;border-color:var(--acc)}
-.note{font-size:.85rem;color:var(--mute);line-height:1.5}
-.msg{max-width:560px;margin:60px auto;text-align:center}
-.msg h1{font-size:2.4rem;font-weight:900}
-.stats{display:flex;justify-content:center;gap:24px;color:var(--mute);font-size:.95rem;margin-top:22px}
-.admin h1{font-weight:900;font-size:2rem}
-.admin h2{margin-top:40px;font-weight:900}
-.admin table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:20px}
-.admin th,.admin td{padding:12px;border-bottom:1px solid var(--line);text-align:left;font-size:.88rem;vertical-align:middle}
-.admin th{color:var(--mute);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:1px}
-.thumb{width:60px;height:44px;border-radius:8px;object-fit:cover;background:#222;display:block}
-.link{color:var(--acc);font-weight:700}
-.admin-form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.admin-form label{font-size:.85rem;color:var(--mute);font-weight:600;display:block}
-.admin-form input{display:block;width:100%;margin-top:6px;padding:11px;background:#0e0e17;border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit}
-.full{grid-column:1/-1}
-footer{border-top:1px solid var(--line);padding:30px 0;margin-top:20px;color:var(--mute);text-align:center;font-size:.9rem;line-height:1.7}
-footer a{color:var(--acc)}
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <header><div class="wrap nav">
@@ -576,4 +513,32 @@ def toggle(bid):
     return redirect(url_for("admin", pwd=pwd))
 
 
-@app.route("/admin/r
+@app.route("/admin/reservation/<int:rid>/confirmer")
+def confirmer(rid):
+    pwd = check_admin()
+    with db() as conn:
+        cursor(conn).execute(
+            "UPDATE reservations SET statut='confirmee' WHERE id=%s AND statut='en_attente'",
+            (rid,),
+        )
+    return redirect(url_for("admin", pwd=pwd))
+
+
+@app.route("/admin/reservation/<int:rid>/annuler")
+def annuler(rid):
+    pwd = check_admin()
+    with db() as conn:
+        cur = cursor(conn)
+        cur.execute("SELECT * FROM reservations WHERE id=%s FOR UPDATE", (rid,))
+        r = cur.fetchone()
+        if r and r["statut"] != "annulee":
+            cur.execute("UPDATE reservations SET statut='annulee' WHERE id=%s", (rid,))
+            cur.execute(
+                "UPDATE billets SET quantite_dispo = quantite_dispo + %s WHERE id=%s",
+                (r["quantite"], r["billet_id"]),
+            )
+    return redirect(url_for("admin", pwd=pwd))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
