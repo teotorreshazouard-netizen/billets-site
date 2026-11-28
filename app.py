@@ -10,7 +10,7 @@ import psycopg2.extras
 from flask import Flask, request, redirect, render_template_string, abort, url_for, Response
 
 SITE_NAME = "Front Row"
-CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "teotorreshazouard@gmail.com")
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "teo.torreshazouard@gmail.com")
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "change-moi")
 MAX_PAR_COMMANDE = 10
