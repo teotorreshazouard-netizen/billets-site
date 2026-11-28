@@ -1,6 +1,7 @@
 import os
 import json
 import urllib.request
+import urllib.error
 from contextlib import contextmanager
 from datetime import date
 
@@ -112,6 +113,7 @@ def save_image(file_storage):
 def notify_contact(res_id, b, nom, email, telephone, quantite):
     """Envoie un email via l'API Resend (Railway bloque le SMTP)."""
     if not RESEND_API_KEY:
+        app.logger.warning("RESEND_API_KEY absente : email non envoyé.")
         return
 
     texte = (
@@ -147,6 +149,9 @@ def notify_contact(res_id, b, nom, email, telephone, quantite):
     try:
         with urllib.request.urlopen(req, timeout=10):
             pass
+    except urllib.error.HTTPError as exc:
+        corps = exc.read().decode("utf-8", "ignore")
+        app.logger.warning("Envoi de l'email échoué : %s %s", exc.code, corps)
     except Exception as exc:
         app.logger.warning("Envoi de l'email échoué : %s", exc)
 
@@ -571,32 +576,4 @@ def toggle(bid):
     return redirect(url_for("admin", pwd=pwd))
 
 
-@app.route("/admin/reservation/<int:rid>/confirmer")
-def confirmer(rid):
-    pwd = check_admin()
-    with db() as conn:
-        cursor(conn).execute(
-            "UPDATE reservations SET statut='confirmee' WHERE id=%s AND statut='en_attente'",
-            (rid,),
-        )
-    return redirect(url_for("admin", pwd=pwd))
-
-
-@app.route("/admin/reservation/<int:rid>/annuler")
-def annuler(rid):
-    pwd = check_admin()
-    with db() as conn:
-        cur = cursor(conn)
-        cur.execute("SELECT * FROM reservations WHERE id=%s FOR UPDATE", (rid,))
-        r = cur.fetchone()
-        if r and r["statut"] != "annulee":
-            cur.execute("UPDATE reservations SET statut='annulee' WHERE id=%s", (rid,))
-            cur.execute(
-                "UPDATE billets SET quantite_dispo = quantite_dispo + %s WHERE id=%s",
-                (r["quantite"], r["billet_id"]),
-            )
-    return redirect(url_for("admin", pwd=pwd))
-
-
-if __name__ == "__main__":
-    app.run(debug=True)
+@app.route("/admin/r
